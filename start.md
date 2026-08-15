@@ -26,6 +26,7 @@ title: Mod名称
 list_author: Mod上传者名称
 description: 
 list_gamemod_tags: 
+list_gamemod_tags_thunderstore: 
 url_github: 对应的github链接
 url_thunderstore: 对应的thunderstore链接
 list_mod_for: [[游戏名]]
@@ -36,5 +37,12 @@ icon: [[图标文件名]]
 
 ## 文档维护
 
+
+## 搭建
+- 搭建过程中，使用 Skill `grill-me`。
+
+
+## 工作流程
+见根目录 `README.md`。入口：`python3 run.py`。
 
 
