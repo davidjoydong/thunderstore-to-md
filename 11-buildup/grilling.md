@@ -11,8 +11,8 @@
 
 ## 已确认的事实
 
-- 当前 Grok 工作区是 `/Users/davidjoy/.grok/worktrees/project-thunderstore-thunderstore-to-md/build-up`。
-- 用户也曾在 `/Users/davidjoy/Project/Project_thunderstore条目记录本地化收藏/thunderstore-to-md` 建过归档示例；案例 inbox 文件出现在当前工作区。
+- 当前工作区是 `/Users/davidjoy/Project/Project_thunderstore条目记录本地化收藏/thunderstore-to-md`。Grok 隔离副本 `build-up`、`buildup02` 已删除。
+- 用户曾在该目录建过归档示例；案例 inbox 文件出现在当前工作区。
 - Thunderstore experimental API 已能提供 `start.md` YAML 里列出的几乎全部字段：名称、作者、描述、分类、GitHub、Thunderstore URL、首次上传时间、图标 URL。
 - 就现有 YAML 字段而言，不必先靠浏览器抓页面。
 - 案例文件：`00-inbox/202608151456.md`。7 条，全是 Risk of Rain 2，Markdown 无序列表。
