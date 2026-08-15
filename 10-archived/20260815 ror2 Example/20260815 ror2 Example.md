@@ -1,0 +1,3 @@
+- EmptyChestsBeGone by TheRealElysium | Risk of Rain 2 | Thunderstore https://thunderstore.io/c/riskofrain2/p/TheRealElysium/EmptyChestsBeGone/
+- QoLChests by Faustvii | Risk of Rain 2 | Thunderstore https://thunderstore.io/c/riskofrain2/p/Faustvii/QoLChests/
+- ScannerPlusOne by MagnusMagnuson | Risk of Rain 2 | Thunderstore https://thunderstore.io/c/riskofrain2/p/MagnusMagnuson/ScannerPlusOne/
