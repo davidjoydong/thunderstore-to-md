@@ -14,7 +14,7 @@ from pathlib import Path
 
 
 def _load_convert():
-    convert_path = Path(__file__).resolve().parent / "11-buildup" / "convert.py"
+    convert_path = Path(__file__).resolve().parent / "12-config" / "convert.py"
     spec = importlib.util.spec_from_file_location("ts_to_md_convert", convert_path)
     if spec is None or spec.loader is None:
         raise RuntimeError(f"无法加载 {convert_path}")

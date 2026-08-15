@@ -55,6 +55,7 @@ class ItemResult:
     ok: bool
     reason: str = ""
     note_name: str = ""
+    icon_name: str = ""
 
 
 def repo_paths(root: Path) -> dict[str, Path]:
@@ -63,7 +64,7 @@ def repo_paths(root: Path) -> dict[str, Path]:
         "inbox": root / "00-inbox",
         "output": root / "01-output",
         "archived": root / "10-archived",
-        "game_map": root / "11-buildup" / "game-map.md",
+        "game_map": root / "12-config" / "game-map.md",
     }
 
 
@@ -257,28 +258,69 @@ def tags_for_community(package: dict, community: str) -> list[str]:
     return tags
 
 
-def clear_dir(path: Path) -> None:
-    path.mkdir(parents=True, exist_ok=True)
-    for child in path.iterdir():
-        if child.name == ".DS_Store":
-            child.unlink()
-            continue
-        if child.is_dir():
-            shutil.rmtree(child)
-        else:
-            child.unlink()
+FAILED_COUNT_RE = re.compile(r"^- failed:\s*(\d+)\s*$", re.MULTILINE)
 
 
-def unique_archive_dir(archived: Path, stamp: str) -> Path:
-    candidate = archived / stamp
-    if not candidate.exists():
-        return candidate
+def is_legacy_archive(path: Path) -> bool:
+    return path.is_dir() and (path / "inbox").is_dir() and (path / "output").is_dir()
+
+
+def report_failed_count(report_path: Path) -> Optional[int]:
+    if not report_path.is_file():
+        return None
+    try:
+        text = report_path.read_text(encoding="utf-8")
+    except OSError:
+        return None
+    m = FAILED_COUNT_RE.search(text)
+    if not m:
+        return None
+    return int(m.group(1))
+
+
+def resolve_archive_dir(archived: Path, stem: str) -> Path:
+    """Pick 10-archived/<inbox-stem>/, or <stem>-2, -3, …
+
+    Latest new-style folder whose report has failures (or is missing) → update it.
+    Last run all succeeded, or the folder is a legacy timestamp archive → new suffix.
+    """
+    first = archived / stem
+    chain: list[Path] = []
+    if first.exists():
+        chain.append(first)
     n = 2
     while True:
-        alt = archived / f"{stamp}-{n}"
-        if not alt.exists():
-            return alt
+        p = archived / f"{stem}-{n}"
+        if not p.exists():
+            break
+        chain.append(p)
         n += 1
+
+    if not chain:
+        return first
+
+    latest = chain[-1]
+    if not is_legacy_archive(latest):
+        failed = report_failed_count(latest / "report.md")
+        if failed is None or failed > 0:
+            return latest
+    return archived / f"{stem}-{n}"
+
+
+def archive_success(result: ItemResult, output_dir: Path, archive_dir: Path) -> None:
+    if not result.ok or not result.note_name:
+        return
+    src_note = output_dir / result.note_name
+    if src_note.is_file():
+        shutil.copy2(src_note, archive_dir / result.note_name)
+    if not result.icon_name:
+        return
+    src_icon = output_dir / "icon" / result.icon_name
+    if not src_icon.is_file():
+        return
+    icon_dir = archive_dir / "icon"
+    icon_dir.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(src_icon, icon_dir / result.icon_name)
 
 
 def process_item(
@@ -294,7 +336,7 @@ def process_item(
         return ItemResult(
             item,
             False,
-            f"映射表缺少 community `{item.community}`，请在 11-buildup/game-map.md 补一行",
+            f"映射表缺少 community `{item.community}`，请在 12-config/game-map.md 补一行",
         )
 
     try:
@@ -339,7 +381,7 @@ def process_item(
         ),
         encoding="utf-8",
     )
-    return ItemResult(item, True, note_name=note_path.name)
+    return ItemResult(item, True, note_name=note_path.name, icon_name=icon_path.name)
 
 
 def write_report(path: Path, stamp: str, inbox_name: str, results: list[ItemResult]) -> None:
@@ -405,7 +447,20 @@ def update_inbox(inbox_file: Path, original_text: str, results: list[ItemResult]
     return inbox_file
 
 
+def cleanup_pycache(root: Path) -> None:
+    for path in root.rglob("__pycache__"):
+        if path.is_dir():
+            shutil.rmtree(path, ignore_errors=True)
+
+
 def run(root: Path) -> int:
+    try:
+        return _run(root)
+    finally:
+        cleanup_pycache(root)
+
+
+def _run(root: Path) -> int:
     paths = repo_paths(root)
     inbox_dir = paths["inbox"]
     output_dir = paths["output"]
@@ -428,24 +483,20 @@ def run(root: Path) -> int:
     items = parse_inbox(original_text)
     game_map = load_game_map(paths["game_map"])
 
-    stamp = datetime.now().strftime("%Y%m%d%H%M")
-    archive_dir = unique_archive_dir(archived_dir, stamp)
-    archive_inbox = archive_dir / "inbox"
-    archive_output = archive_dir / "output"
-    archive_inbox.mkdir(parents=True, exist_ok=True)
-    (archive_inbox / inbox_file.name).write_text(original_text, encoding="utf-8")
-
-    clear_dir(output_dir)
+    archive_dir = resolve_archive_dir(archived_dir, inbox_file.stem)
+    archive_dir.mkdir(parents=True, exist_ok=True)
+    inbox_snapshot = archive_dir / inbox_file.name
+    if not inbox_snapshot.exists():
+        inbox_snapshot.write_text(original_text, encoding="utf-8")
 
     results: list[ItemResult] = []
     for item in items:
-        results.append(process_item(item, game_map, output_dir))
+        result = process_item(item, game_map, output_dir)
+        results.append(result)
+        archive_success(result, output_dir, archive_dir)
 
     leftover = update_inbox(inbox_file, original_text, results) if items else inbox_file
 
-    if archive_output.exists():
-        shutil.rmtree(archive_output)
-    shutil.copytree(output_dir, archive_output)
     write_report(archive_dir / "report.md", archive_dir.name, inbox_file.name, results)
     print_summary(archive_dir.name, inbox_file.name, results, leftover)
 

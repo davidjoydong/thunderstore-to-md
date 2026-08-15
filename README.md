@@ -7,7 +7,7 @@
 
 把 Thunderstore 条目列表转成本地笔记文件和图标。本项目**只生成文件**，不读写你的 Obsidian 库；生成后请从 `01-output` 手动拷走。
 
-最初想法见 `start.md`。决策过程见 `grilling.md`。
+最初想法见 `11-buildup/start.md`。决策过程见 `11-buildup/grilling.md`。
 
 ## 怎么跑
 
@@ -25,13 +25,13 @@ python3 run.py
 
 1. 读取 `00-inbox` 里**恰好一个** `.md` 待处理列表
 2. 按 URL 请求 Thunderstore API，下载图标
-3. 用 URL 里的 community slug 查 `11-buildup/game-map.md`
-4. 清空并写入 `01-output/`（笔记）和 `01-output/icon/`（图标）
+3. 用 URL 里的 community slug 查 `12-config/game-map.md`
+4. 写入 `01-output/`（笔记）和 `01-output/icon/`（图标）。**开跑不清空**；同名文件覆盖
 5. 成功的条目从 inbox 列表删除；全部成功则删除该 md
-6. 在 `10-archived/<开跑时间>/` 放入：
-   - `inbox/`：开跑时的完整列表快照
-   - `output/`：本次产出快照
-   - `report.md`：成功/失败摘要
+6. 在 `10-archived/<inbox 文件名>/` 平铺放入：
+   - 待处理列表 md：第一次开跑写入完整快照，失败重跑不再改
+   - 本流程写出的笔记和 `icon/`
+   - `report.md`：本轮成功/失败摘要
 
 终端会打印同样一份摘要。
 
@@ -49,7 +49,7 @@ python3 run.py
 
 ## 映射表
 
-路径：`11-buildup/game-map.md`
+路径：`12-config/game-map.md`
 
 ```md
 - riskofrain2 | Risk of Rain 2 | 雨中冒险 2 Risk of Rain 2
@@ -63,12 +63,24 @@ python3 run.py
 
 文件名：`Mod名称 @上传者 游戏名_Mod.md`（部分内空格变 `_`）。
 
-图标：`01-output/icon/` 下同名加 ` icon.后缀`。
+图标：`01-output/icon/` 下同名加 ` icon.后缀`。`01-output` 会累积历次产出，同名则覆盖成这次抓到的内容。
 
 YAML 含 title、作者、描述、`list_gamemod_tags`（留空，给你自己写）、`list_gamemod_tags_thunderstore`（API 抓到的标签）、GitHub、Thunderstore、游戏双链、首次上传、图标双链。正文一级标题是 mod 名，下面是 description。
 
 - 没有 GitHub 或 description：仍成功，字段留空。
 - 没有图标 URL 或下载失败：这条失败。
+
+## 归档
+
+文件夹名用 inbox 文件名去掉 `.md`，例如 `00-inbox/202608151456.md` → `10-archived/202608151456/`。不再按开跑时间戳建文件夹。
+
+里面不再分 `inbox/`、`output/`，列表、笔记、`icon/`、`report.md` 都直接放在这个文件夹里。
+
+同一文件名再跑：
+
+- 该命名链上最新文件夹的上次 `report.md` 有失败（或没有可读的报告）→ 同一流程重跑，更新这个文件夹（新成功的写入，旧成功的留下，列表 md 不改）
+- 上次全部成功 → 当作新列表，建 `…-2`、`…-3`
+- 旧的时间戳归档（里面有 `inbox/` 和 `output/` 子目录）不会被更新；若文件名撞上，会改用后缀文件夹
 
 ## 退出码
 
@@ -84,5 +96,5 @@ YAML 含 title、作者、描述、`list_gamemod_tags`（留空，给你自己�
 
 - 只运行 `python3 run.py`，不要手写笔记文件。
 - 不要访问或修改用户的 Obsidian 库。
-- 补游戏映射：在 `11-buildup/game-map.md` 追加一行，再让用户重跑。
-- 结果以终端输出和 `10-archived/<本次>/report.md` 为准。
+- 补游戏映射：在 `12-config/game-map.md` 追加一行，再让用户重跑。
+- 结果以终端输出和 `10-archived/<inbox 文件名>/report.md` 为准。
