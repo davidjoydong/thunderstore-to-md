@@ -1,7 +1,25 @@
 # README
+## 游客注意
+- 本项目虽然公开，但是仅供参考、交流、学习，不适合直接拿来使用。
+  - 原因：
+    - 本项目高度符合作者个人使用场景。不一定符合他人。
+- 下面 “# AI Document” Heading 下的全部内容为 AI 生成。
+
 ## 项目目的
-- 自动生成规范化的 Obsidian 笔记，笔记内容为 thunderstore.io 上的 mod 条目。
+- 自动生成规范化的 Obsidian markdown 笔记，笔记内容为 thunderstore.io 上的 mod 条目。
+  - 把 Thunderstore 条目列表转成本地笔记文件和图标。
 - 练习使用 Vibe Coding
+
+## 工作流程&使用方式
+- 准备
+  - 在 `00-inbox` 文件夹中放入一个 markdown 文件，里面放好待处理 mod 列表
+  - 注意 `00-inbox` 只能放一个文件
+- 触发
+  - 手动运行脚本 `python3 run.py`
+  - 让 agent 运行
+- 运行结果
+  - `01-output` 文件夹存放了处理结果，正常使用即可。
+  - `10-archived` 文件夹会完整保存本次流程中的文件。
 
 # AI Document
 
